@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>50 Random Numbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --bg-soft: #1a1825;
+    --ink: #fffffe;
+    --muted: #a7a9be;
+    --accent: #ff8906;
+    --accent-2: #f25f4c;
+    --pink: #e53170;
+    --grid: rgba(255, 255, 255, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Fraunces', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(255, 137, 6, 0.18), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(229, 49, 112, 0.16), transparent 45%),
+      linear-gradient(180deg, var(--bg) 0%, #0a0915 100%);
+    background-attachment: fixed;
+    padding: 24px 16px 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  header {
+    margin-bottom: 24px;
+    text-align: left;
+    border-bottom: 1px solid var(--grid);
+    padding-bottom: 18px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: clamp(34px, 9vw, 44px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-2);
+  }
+
+  .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .cell {
+    aspect-ratio: 1 / 1;
+    background: var(--bg-soft);
+    border: 1px solid var(--grid);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(13px, 4vw, 17px);
+    color: var(--muted);
+    position: relative;
+    overflow: hidden;
+    transition: color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .cell.neg-cell {
+    background: rgba(229, 49, 112, 0.08);
+    border-color: rgba(229, 49, 112, 0.25);
+  }
+
+  .cell.done {
+    color: var(--ink);
+    animation: pulse 0.35s ease;
+  }
+
+  .cell.done.high { color: var(--accent); border-color: rgba(255, 137, 6, 0.45); }
+  .cell.done.low  { color: var(--muted); }
+  .cell.done.neg  { color: var(--pink); border-color: rgba(229, 49, 112, 0.45); }
+
+  @keyframes pulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+
+  .cell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255, 137, 6, 0.08) 100%);
+    pointer-events: none;
+  }
+
+  .cell .index {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 8px;
+    color: var(--muted);
+    opacity: 0.55;
+    font-weight: 500;
+  }
+
+  .stats {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 12px 4px;
+    border-top: 1px dashed var(--grid);
+    border-bottom: 1px dashed var(--grid);
+  }
+
+  .stats span b {
+    color: var(--ink);
+    font-weight: 700;
+    margin-left: 4px;
+  }
+
+  .refresh-wrap {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+
+  button.refresh {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 16px 32px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 12px 32px rgba(255, 137, 6, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  button.refresh:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px rgba(255, 137, 6, 0.5);
+  }
+
+  button.refresh:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  button.refresh svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.6s ease;
+  }
+
+  button.refresh.spinning svg {
+    transform: rotate(360deg);
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      
+      <h1>Sixty-four <em>random</em> numbers.</h1>
+      <div class="subtitle">12× [-22 → -18]  ·  52× [1.0 → 4.9]</div>
+    </header>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="stats">
+      <span>MIN<b id="min">—</b></span>
+      <span>MAX<b id="max">—</b></span>
+      <span>AVG<b id="avg">—</b></span>
+    </div>
+  </div>
+
+  <div class="refresh-wrap">
+    <button class="refresh" id="refresh" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+      Refresh
+    </button>
+  </div>
+
+<script>
+  const grid = document.getElementById('grid');
+  const minEl = document.getElementById('min');
+  const maxEl = document.getElementById('max');
+  const avgEl = document.getElementById('avg');
+  const button = document.getElementById('refresh');
+
+  function randomPositive() {
+    // 1.0 to 4.9 in 0.1 steps
+    const n = Math.floor(Math.random() * 40) + 10; // 10..49
+    return n / 10;
+  }
+
+  function randomNegative() {
+    // whole numbers from -22 to -18 inclusive
+    return -(Math.floor(Math.random() * 5) + 18);
+  }
+
+  function classify(v, isNeg) {
+    if (isNeg) return 'neg';
+    if (v >= 4.0) return 'high';
+    if (v >= 2.5) return 'mid';
+    return 'low';
+  }
+
+  function format(v, isNeg) {
+    return isNeg ? String(Math.round(v)) : v.toFixed(1);
+  }
+
+  function generate() {
+    grid.innerHTML = '';
+    const nums = [];
+    const cells = [];
+
+    for (let i = 0; i < 64; i++) {
+      const isNeg = i < 12;
+      const val = isNeg ? randomNegative() : randomPositive();
+      nums.push(val);
+
+      const cell = document.createElement('div');
+      cell.className = 'cell' + (isNeg ? ' neg-cell' : '');
+      cell.innerHTML = `<span class="index">${String(i + 1).padStart(2, '0')}</span><span class="value">0</span>`;
+      grid.appendChild(cell);
+      cells.push({ el: cell, target: val, isNeg });
+    }
+
+    // animate counter on each cell
+    cells.forEach((c, i) => {
+      const valueEl = c.el.querySelector('.value');
+      const duration = 800; // ms
+      const startDelay = i * 20;
+      const start = performance.now() + startDelay;
+
+      function tick(now) {
+        const elapsed = now - start;
+        if (elapsed < 0) { requestAnimationFrame(tick); return; }
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+        const current = c.target * eased;
+        valueEl.textContent = format(current, c.isNeg);
+
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          valueEl.textContent = format(c.target, c.isNeg);
+          c.el.classList.add('done', classify(c.target, c.isNeg));
+        }
+      }
+      requestAnimationFrame(tick);
+    });
+
+    // stats
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+    minEl.textContent = min.toFixed(1);
+    maxEl.textContent = max.toFixed(1);
+    avgEl.textContent = avg.toFixed(2);
+  }
+
+  button.addEventListener('click', () => {
+    button.classList.add('spinning');
+    generate();
+    setTimeout(() => button.classList.remove('spinning'), 600);
+  });
+
+  // initial
+  generate();
+</script>
+</body>
+</html>
